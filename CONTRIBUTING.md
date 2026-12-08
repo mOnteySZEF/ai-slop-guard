@@ -12,7 +12,7 @@ Thanks for helping make AI Slop Guard better! Bug reports, false-positive report
 
 ## Setup
 
-Prerequisites: Node.js 20+, npm, Git and VS Code 1.85+.
+Prerequisites: Node.js 22+, npm, Git and VS Code 1.85+.
 
 ```sh
 git clone https://github.com/mOnteySZEF/ai-slop-guard.git
@@ -116,7 +116,7 @@ Keep pull requests focused: one rule or one concern per PR makes review much fas
 
 1. Update `version` in `package.json` and move the *Unreleased* entries in `CHANGELOG.md` to a new version section.
 2. Commit, then create an annotated tag and push it: `git tag -a v<version> -m "v<version>" && git push --follow-tags`. `--follow-tags` pushes only annotated tags; for a lightweight tag, run `git push origin v<version>`.
-3. CI builds and tests on all platforms (the integration tests on Linux only), packages the `.vsix`, attaches it to the GitHub release and publishes to the Marketplace when the `VSCE_PAT` secret is configured.
+3. CI builds and tests on all platforms (the integration tests on Linux only), packages the `.vsix`, attaches it to the GitHub release and publishes to the Marketplace through Trusted Publishing (OIDC). This needs a Trusted Publishing policy on the `mOntey` publisher for this repository and the `ci.yml` workflow; no token or secret is stored.
 
 ## Code of conduct
 

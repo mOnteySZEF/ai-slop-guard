@@ -73,8 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -100,12 +99,7 @@ jobs:
         run: npm run package
 
       - name: Publish to the Visual Studio Marketplace
-        if: env.VSCE_PAT != ''
-        run: npx vsce publish --no-dependencies --packagePath ./*.vsix
-
-      - name: Note skipped Marketplace publish
-        if: env.VSCE_PAT == ''
-        run: echo "::notice::VSCE_PAT secret is not set – skipping Marketplace publish."
+        run: npx vsce publish --no-dependencies --oidc --packagePath ./*.vsix
 
       - name: Attach VSIX to the GitHub release
         env:

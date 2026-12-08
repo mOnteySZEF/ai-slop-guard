@@ -166,7 +166,7 @@ or open the Extensions view, click the **…** (*Views and More Actions*) menu a
 
 ### From source
 
-Requires Node.js 20 or newer.
+Requires Node.js 22 or newer.
 
 ```sh
 git clone https://github.com/mOnteySZEF/ai-slop-guard.git
@@ -666,7 +666,7 @@ Example `settings.json`:
 
 ## Development
 
-**Prerequisites:** Node.js 20+, npm, Git, and VS Code 1.85+.
+**Prerequisites:** Node.js 22+, npm, Git, and VS Code 1.85+.
 
 ```sh
 npm ci

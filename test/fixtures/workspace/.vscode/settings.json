@@ -1,0 +1,7 @@
+{
+  "files.autoSave": "off",
+  "git.enabled": false,
+  "aiSlopGuard.scanTrigger": "onType",
+  "aiSlopGuard.fix.previewMode": "diff",
+  "aiSlopGuard.fix.autoSelectSafe": true
+}

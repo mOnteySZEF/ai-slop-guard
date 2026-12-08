@@ -1,0 +1,7 @@
+{
+  "require": ["tsx/cjs", "./test/unit/mocks/register.ts"],
+  "extension": ["ts"],
+  "spec": ["test/unit/**/*.test.ts"],
+  "timeout": 10000,
+  "reporter": "spec"
+}

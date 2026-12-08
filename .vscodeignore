@@ -1,0 +1,9 @@
+# Allowlist: the package contains only what the extension loads at runtime and
+# what the Marketplace displays. vsce always adds package.json and README.md.
+**
+!dist/**/*.js
+!media/**
+!l10n/bundle.l10n.*.json
+!package.nls*.json
+!CHANGELOG.md
+!LICENSE

@@ -1,0 +1,19 @@
+{
+  "files.exclude": {
+    "out": false,
+    "dist": false
+  },
+  "search.exclude": {
+    "out": true,
+    "dist": true,
+    ".vscode-test": true,
+    "**/*.vsix": true
+  },
+  "files.watcherExclude": {
+    "**/.vscode-test/**": true
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.tsc.autoDetect": "off",
+  "files.eol": "\n"
+}

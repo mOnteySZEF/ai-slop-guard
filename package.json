@@ -1,0 +1,653 @@
+{
+  "name": "ai-slop-guard",
+  "displayName": "AI Slop Guard",
+  "description": "Local, offline detector and safe auto-fixer for LLM-generated slop and tech debt: obvious comments, commented-out code, debug leftovers, empty catch blocks, vague TODOs, unused imports and variables.",
+  "version": "0.1.0",
+  "publisher": "mOntey",
+  "license": "MIT",
+  "author": {
+    "name": "mOntey"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1b1730",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mOnteySZEF/ai-slop-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mOnteySZEF/ai-slop-guard/issues"
+  },
+  "homepage": "https://github.com/mOnteySZEF/ai-slop-guard#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "llm",
+    "slop",
+    "copilot",
+    "linter",
+    "code quality",
+    "technical debt",
+    "dead code",
+    "unused imports",
+    "unused variables",
+    "commented-out code",
+    "console.log",
+    "todo",
+    "comments",
+    "cleanup",
+    "git diff"
+  ],
+  "pricing": "Free",
+  "qna": "marketplace",
+  "activationEvents": [
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:python",
+    "onLanguage:csharp",
+    "onLanguage:java",
+    "onLanguage:lua",
+    "onLanguage:html",
+    "onLanguage:css",
+    "onLanguage:scss",
+    "onLanguage:less"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.untrustedWorkspaces%",
+      "restrictedConfigurations": [
+        "aiSlopGuard.git.gitPath",
+        "aiSlopGuard.comments.customPhrases",
+        "aiSlopGuard.todo.referencePattern",
+        "aiSlopGuard.unused.ignorePattern",
+        "aiSlopGuard.maxFileSizeKB"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.virtualWorkspaces%"
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiSlopGuard.scanCurrentFile",
+        "title": "%command.scanCurrentFile%",
+        "category": "AI Slop Guard",
+        "icon": "$(search)"
+      },
+      {
+        "command": "aiSlopGuard.scanGitChanges",
+        "title": "%command.scanGitChanges%",
+        "category": "AI Slop Guard",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "aiSlopGuard.safeAutoFix",
+        "title": "%command.safeAutoFix%",
+        "category": "AI Slop Guard",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "aiSlopGuard.fixAllInFile",
+        "title": "%command.fixAllInFile%",
+        "category": "AI Slop Guard",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "aiSlopGuard.refresh",
+        "title": "%command.refresh%",
+        "category": "AI Slop Guard",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aiSlopGuard.selectAll",
+        "title": "%command.selectAll%",
+        "category": "AI Slop Guard",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "aiSlopGuard.deselectAll",
+        "title": "%command.deselectAll%",
+        "category": "AI Slop Guard",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "aiSlopGuard.fixIssue",
+        "title": "%command.fixIssue%",
+        "category": "AI Slop Guard",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "aiSlopGuard.ignoreIssue",
+        "title": "%command.ignoreIssue%",
+        "category": "AI Slop Guard",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "aiSlopGuard.openIssue",
+        "title": "%command.openIssue%",
+        "category": "AI Slop Guard"
+      },
+      {
+        "command": "aiSlopGuard.applyPreview",
+        "title": "%command.applyPreview%",
+        "category": "AI Slop Guard",
+        "icon": "$(check)"
+      },
+      {
+        "command": "aiSlopGuard.discardPreview",
+        "title": "%command.discardPreview%",
+        "category": "AI Slop Guard",
+        "icon": "$(close)"
+      },
+      {
+        "command": "aiSlopGuard.showScoreDetails",
+        "title": "%command.showScoreDetails%",
+        "category": "AI Slop Guard"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ai-slop-guard",
+          "title": "AI Slop Guard",
+          "icon": "media/activity-bar.svg"
+        }
+      ]
+    },
+    "views": {
+      "ai-slop-guard": [
+        {
+          "id": "aiSlopGuard.issues",
+          "name": "%view.issues.name%",
+          "icon": "media/activity-bar.svg",
+          "contextualTitle": "AI Slop Guard"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "aiSlopGuard.issues",
+        "contents": "%view.issues.welcome%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "aiSlopGuard.scanCurrentFile",
+          "when": "view == aiSlopGuard.issues",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aiSlopGuard.scanGitChanges",
+          "when": "view == aiSlopGuard.issues",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aiSlopGuard.safeAutoFix",
+          "when": "view == aiSlopGuard.issues && aiSlopGuard.hasSelection",
+          "group": "navigation@3"
+        },
+        {
+          "command": "aiSlopGuard.refresh",
+          "when": "view == aiSlopGuard.issues",
+          "group": "navigation@4"
+        },
+        {
+          "command": "aiSlopGuard.selectAll",
+          "when": "view == aiSlopGuard.issues",
+          "group": "1_selection@1"
+        },
+        {
+          "command": "aiSlopGuard.deselectAll",
+          "when": "view == aiSlopGuard.issues",
+          "group": "1_selection@2"
+        },
+        {
+          "command": "aiSlopGuard.fixAllInFile",
+          "when": "view == aiSlopGuard.issues",
+          "group": "2_fix@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aiSlopGuard.fixIssue",
+          "when": "view == aiSlopGuard.issues && viewItem == issue.fixable",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiSlopGuard.ignoreIssue",
+          "when": "view == aiSlopGuard.issues && viewItem =~ /^issue/",
+          "group": "inline@2"
+        },
+        {
+          "command": "aiSlopGuard.fixIssue",
+          "when": "view == aiSlopGuard.issues && viewItem == issue.fixable",
+          "group": "1_fix@1"
+        },
+        {
+          "command": "aiSlopGuard.ignoreIssue",
+          "when": "view == aiSlopGuard.issues && viewItem =~ /^issue/",
+          "group": "1_fix@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "aiSlopGuard.applyPreview",
+          "when": "resourceScheme == ai-slop-guard-preview",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aiSlopGuard.discardPreview",
+          "when": "resourceScheme == ai-slop-guard-preview",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "aiSlopGuard.fixAllInFile",
+          "when": "editorLangId =~ /^(typescript|typescriptreact|javascript|javascriptreact|python|csharp|java|lua|html|css|scss|less)$/ && resourceScheme != vscode-notebook-cell && resourceScheme != git && resourceScheme != ai-slop-guard-preview",
+          "group": "1_modification@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aiSlopGuard.fixIssue",
+          "when": "false"
+        },
+        {
+          "command": "aiSlopGuard.ignoreIssue",
+          "when": "false"
+        },
+        {
+          "command": "aiSlopGuard.openIssue",
+          "when": "false"
+        },
+        {
+          "command": "aiSlopGuard.applyPreview",
+          "when": "aiSlopGuard.previewActive"
+        },
+        {
+          "command": "aiSlopGuard.discardPreview",
+          "when": "aiSlopGuard.previewActive"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Slop Guard",
+      "properties": {
+        "aiSlopGuard.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.enable%",
+          "order": 0
+        },
+        "aiSlopGuard.scanTrigger": {
+          "type": "string",
+          "enum": [
+            "onType",
+            "onSave",
+            "manual"
+          ],
+          "enumDescriptions": [
+            "%config.scanTrigger.onType%",
+            "%config.scanTrigger.onSave%",
+            "%config.scanTrigger.manual%"
+          ],
+          "default": "onType",
+          "markdownDescription": "%config.scanTrigger%",
+          "order": 1
+        },
+        "aiSlopGuard.debounceMs": {
+          "type": "number",
+          "default": 400,
+          "minimum": 50,
+          "maximum": 5000,
+          "markdownDescription": "%config.debounceMs%",
+          "order": 2
+        },
+        "aiSlopGuard.languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "typescript",
+              "typescriptreact",
+              "javascript",
+              "javascriptreact",
+              "python",
+              "csharp",
+              "java",
+              "lua",
+              "html",
+              "css",
+              "scss",
+              "less"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "typescript",
+            "typescriptreact",
+            "javascript",
+            "javascriptreact",
+            "python",
+            "csharp",
+            "java",
+            "lua",
+            "html",
+            "css",
+            "scss",
+            "less"
+          ],
+          "markdownDescription": "%config.languages%",
+          "order": 3
+        },
+        "aiSlopGuard.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/out/**",
+            "**/build/**",
+            "**/vendor/**",
+            "**/*.min.js",
+            "**/*.min.css"
+          ],
+          "markdownDescription": "%config.exclude%",
+          "order": 4
+        },
+        "aiSlopGuard.maxFileSizeKB": {
+          "type": "number",
+          "default": 512,
+          "minimum": 1,
+          "markdownDescription": "%config.maxFileSizeKB%",
+          "order": 5
+        },
+        "aiSlopGuard.rules.aiArtifactComment": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "markdownDescription": "%config.rules.aiArtifactComment%",
+          "order": 10
+        },
+        "aiSlopGuard.rules.obviousComment": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "markdownDescription": "%config.rules.obviousComment%",
+          "order": 11
+        },
+        "aiSlopGuard.rules.commentedOutCode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "markdownDescription": "%config.rules.commentedOutCode%",
+          "order": 12
+        },
+        "aiSlopGuard.rules.debugStatement": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "markdownDescription": "%config.rules.debugStatement%",
+          "order": 13
+        },
+        "aiSlopGuard.rules.emptyCatch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "markdownDescription": "%config.rules.emptyCatch%",
+          "order": 14
+        },
+        "aiSlopGuard.rules.vagueTodo": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "markdownDescription": "%config.rules.vagueTodo%",
+          "order": 15
+        },
+        "aiSlopGuard.rules.unusedImport": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "markdownDescription": "%config.rules.unusedImport%",
+          "order": 16
+        },
+        "aiSlopGuard.rules.unusedVariable": {
+          "type": "string",
+          "enum": [
+            "off",
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "markdownDescription": "%config.rules.unusedVariable%",
+          "order": 17
+        },
+        "aiSlopGuard.debug.consoleMethods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "log",
+            "debug",
+            "info",
+            "trace",
+            "dir",
+            "dirxml",
+            "table",
+            "time",
+            "timeEnd",
+            "timeLog",
+            "count",
+            "countReset",
+            "group",
+            "groupCollapsed",
+            "groupEnd"
+          ],
+          "markdownDescription": "%config.debug.consoleMethods%",
+          "order": 20
+        },
+        "aiSlopGuard.debug.flagPrint": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.debug.flagPrint%",
+          "order": 21
+        },
+        "aiSlopGuard.todo.requireReference": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.todo.requireReference%",
+          "order": 30
+        },
+        "aiSlopGuard.todo.referencePattern": {
+          "type": "string",
+          "default": "(#\\d+|\\b[A-Z][A-Z0-9]+-\\d+\\b|\\b(?:[Gg][Hh]|bpo)-?\\d+\\b|https?://|^\\W*[A-Za-z]+\\s*\\(@?[\\w.@/:-]+(?:,\\s*@?[\\w.@/:-]+)*\\))",
+          "markdownDescription": "%config.todo.referencePattern%",
+          "order": 31
+        },
+        "aiSlopGuard.comments.customPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "%config.comments.customPhrases%",
+          "order": 40
+        },
+        "aiSlopGuard.comments.checkDocComments": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.comments.checkDocComments%",
+          "order": 41
+        },
+        "aiSlopGuard.unused.ignorePattern": {
+          "type": "string",
+          "default": "^_",
+          "markdownDescription": "%config.unused.ignorePattern%",
+          "order": 50
+        },
+        "aiSlopGuard.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.diagnostics.enabled%",
+          "order": 60
+        },
+        "aiSlopGuard.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.statusBar.enabled%",
+          "order": 61
+        },
+        "aiSlopGuard.git.scope": {
+          "type": "string",
+          "enum": [
+            "changedLines",
+            "changedFiles"
+          ],
+          "enumDescriptions": [
+            "%config.git.scope.changedLines%",
+            "%config.git.scope.changedFiles%"
+          ],
+          "default": "changedLines",
+          "markdownDescription": "%config.git.scope%",
+          "order": 70
+        },
+        "aiSlopGuard.git.baseRef": {
+          "type": "string",
+          "default": "HEAD",
+          "markdownDescription": "%config.git.baseRef%",
+          "order": 71
+        },
+        "aiSlopGuard.git.includeUntracked": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.git.includeUntracked%",
+          "order": 72
+        },
+        "aiSlopGuard.git.gitPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%config.git.gitPath%",
+          "order": 73
+        },
+        "aiSlopGuard.fix.previewMode": {
+          "type": "string",
+          "enum": [
+            "diff",
+            "refactorPreview",
+            "none"
+          ],
+          "enumDescriptions": [
+            "%config.fix.previewMode.diff%",
+            "%config.fix.previewMode.refactorPreview%",
+            "%config.fix.previewMode.none%"
+          ],
+          "default": "diff",
+          "markdownDescription": "%config.fix.previewMode%",
+          "order": 80
+        },
+        "aiSlopGuard.fix.autoSelectSafe": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.fix.autoSelectSafe%",
+          "order": 81
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "npm run check-types && node esbuild.mjs --production",
+    "build:dev": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "check-types": "tsc -p ./ --noEmit",
+    "lint": "eslint src test scripts",
+    "test": "mocha",
+    "test:integration": "node esbuild.mjs && tsc -p ./tsconfig.integration.json && vscode-test",
+    "scan": "tsx scripts/slop-scan.ts",
+    "l10n:check": "node scripts/check-l10n.mjs",
+    "icon": "node scripts/generate-icon.mjs",
+    "package": "vsce package --no-dependencies",
+    "publish": "vsce publish --no-dependencies"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.17.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.17.0",
+    "globals": "^14.0.0",
+    "mocha": "^11.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0"
+  }
+}
